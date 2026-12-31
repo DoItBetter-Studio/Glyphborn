@@ -1,6 +1,6 @@
 {
   "locales": {
-    "cs_cz": "Tšekki",
+    "cs_cz": "T\u0161ekki",
     "da_dk": "Tanska",
     "de_de": "Saksa",
     "en_au": "Englanti (AU)",
@@ -12,7 +12,7 @@
     "fi_fi": "Suomi",
     "fr_ca": "Ranska (CA)",
     "fr_fr": "Ranska (FR)",
-    "is_is": "Islasti",
+    "is_is": "Islanti",
     "it_it": "Italia",
     "ja_jp": "Japani",
     "ko_kr": "Korea",
@@ -21,17 +21,45 @@
     "pl_pl": "Puola",
     "pt_br": "Portugali (BR)",
     "pt_pt": "Portugali (PT)",
-    "ru_ru": "Venäjä",
+    "ru_ru": "Ven\u00E4j\u00E4",
     "sv_se": "Ruotsi",
     "tr_tr": "Turkki",
     "uk_ua": "Ukraina",
-    "zh_cn": "Kiina (Yksinkertaistettu)",
-    "zh_tw": "Kiina (Perinteinen)"
+    "zh_cn": "Kiina (yksinkertaistettu)",
+    "zh_tw": "Kiina (perinteinen)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
+      "back": "Takaisin",
+      "exit": "Poistu",
+      "mods": "Modit",
       "settings": "Asetukset",
       "start_game": "Aloita peli"
+    },
+    "settings": {
+      "audio": "\u00C4\u00E4ni",
+      "language": "Kieli",
+      "master_volume": "Master",
+      "music_volume": "Musiikki",
+      "palette": "Paletti",
+      "sfx_volume": "Efektit",
+      "skin": "K\u00E4ytt\u00F6liittym\u00E4n teema"
     }
   }
 }

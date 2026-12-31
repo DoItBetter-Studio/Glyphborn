@@ -28,6 +28,7 @@
 
 #include "render/render.h"
 #include "render/gl_loader.h"
+#include "render/view.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -64,10 +65,10 @@ static PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT = NULL;
  * framebuffer is the legacy merged target — kept for API compatibility but
  * not uploaded to GL. game and ui are the two live texture sources.
  * ------------------------------------------------------------------------- */
-uint32_t framebuffer[FB_WIDTH * FB_HEIGHT];
-uint32_t framebuffer_game[FB_WIDTH * FB_HEIGHT];
-uint32_t framebuffer_ui[FB_WIDTH * FB_HEIGHT];
-float    depthbuffer[FB_WIDTH * FB_HEIGHT];
+int32_t g_fb_width = 960;
+uint32_t* framebuffer_ui = NULL;
+
+static int s_vp_x = 0, s_vp_y = 0, s_vp_w = 960, s_vp_h = 540;  // sane defaults before frame 1
 
 /* -------------------------------------------------------------------------
  * GL state
@@ -356,16 +357,10 @@ void render_init(void* platform_context)
         glUniform1i(s_loc_ui, 0);   /* texture unit 0 */
     }
 
+	framebuffer_ui = calloc((size_t) FB_MAX_WIDTH * FB_HEIGHT, sizeof(uint32_t));
+
     /* --- Allocate UI framebuffer texture -------------------------------- */
     s_tex_ui = create_texture();
-}
-
-/* -------------------------------------------------------------------------
- * render_get_framebuffer
- * ------------------------------------------------------------------------- */
-uint32_t* render_get_framebuffer(void)
-{
-    return framebuffer;
 }
 
 /* -------------------------------------------------------------------------
@@ -397,6 +392,39 @@ void render_clear(uint32_t* buffer, uint32_t color)
     for (size_t i = 0; i < count; ++i)
         buffer[i] = color;
 #endif
+}
+
+static void update_ui_grid(int win_w, int win_h)
+{
+    int w = (FB_HEIGHT * win_w + win_h / 2) / win_h;   // round to nearest
+    w = (w + 1) & ~1;                                  // even, so (w - bw) / 2 is exact
+    if (w < FB_MIN_WIDTH) w = FB_MIN_WIDTH;
+    if (w > FB_MAX_WIDTH) w = FB_MAX_WIDTH;
+    if (w == g_fb_width) return;
+
+    g_fb_width = w;
+    memset(framebuffer_ui, 0, (size_t)FB_MAX_WIDTH * FB_HEIGHT * sizeof(uint32_t));
+    glBindTexture(GL_TEXTURE_2D, s_tex_ui);            // filter params survive reallocation
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, g_fb_width, FB_HEIGHT, 0,
+                 GL_BGRA, GL_UNSIGNED_BYTE, NULL);
+}
+
+void render_begin_frame(void)
+{
+    HWND hwnd = WindowFromDC(s_hdc);
+    RECT rect = {0};
+    if (hwnd) GetClientRect(hwnd, &rect);
+
+    int win_w = rect.right - rect.left;
+    int win_h = rect.bottom - rect.top;
+	if (win_w <= 0 || win_h <= 0) return;
+
+	update_ui_grid(win_w, win_h);
+	view_update(win_w, win_h);
+
+	glViewport(0, 0, win_w, win_h);
+    glClearColor(0.f, 0.f, 0.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
 /* -------------------------------------------------------------------------
@@ -431,54 +459,19 @@ void render_present(void)
 
     if (win_w <= 0 || win_h <= 0) return;
 
-    /* 1. Calculate 16:9 pillar/letterbox bounds */
-    const float TARGET_ASPECT = (float)FB_WIDTH / (float)FB_HEIGHT;
-    float win_aspect = (float)win_w / (float)win_h;
+    /* The world fills the whole window, so there are never black bars */
+    glViewport(0, 0, win_w, win_h);
 
-    int vp_x = 0, vp_y = 0;
-    int vp_w = win_w, vp_h = win_h;
-
-    if (win_aspect > TARGET_ASPECT) {
-        vp_w = (int)((float)win_h * TARGET_ASPECT);
-        vp_x = (win_w - vp_w) / 2;
-    } else {
-        vp_h = (int)((float)win_w / TARGET_ASPECT);
-        vp_y = (win_h - vp_h) / 2;
-    }
-
-    /* 2. Optional: Clear ONLY the black bars (margin scissor clear) */
-    if (vp_x > 0 || vp_y > 0)
-    {
-        glEnable(GL_SCISSOR_TEST);
-        
-        /* Left bar */
-        if (vp_x > 0) {
-            glScissor(0, 0, vp_x, win_h);
-            glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            glClear(GL_COLOR_BUFFER_BIT);
-
-            glScissor(vp_x + vp_w, 0, win_w - (vp_x + vp_w), win_h);
-            glClear(GL_COLOR_BUFFER_BIT);
-        }
-        /* Top/Bottom bars */
-        if (vp_y > 0) {
-            glScissor(0, 0, win_w, vp_y);
-            glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            glClear(GL_COLOR_BUFFER_BIT);
-
-            glScissor(0, vp_y + vp_h, win_w, win_h - (vp_y + vp_h));
-            glClear(GL_COLOR_BUFFER_BIT);
-        }
-        
-        glDisable(GL_SCISSOR_TEST);
-    }
-
-    /* 3. Constrain UI quad to 16:9 viewport (DO NOT GL_CLEAR HERE) */
-    glViewport(vp_x, vp_y, vp_w, vp_h);
+    /* The UI sits on top in its own box, transparent around it */
+    glViewport(g_view.x, g_view.y, g_view.w, g_view.h);
 
     /* 4. Upload & Composite UI Framebuffer over 3D World */
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, s_tex_ui);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
                     FB_WIDTH, FB_HEIGHT,
                     GL_BGRA, GL_UNSIGNED_BYTE,

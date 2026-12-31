@@ -70,22 +70,16 @@ void camera_update(Camera* cam, Vec3 target_focus, CameraFacing facing, float de
 
 Mat4 camera_get_view_matrix(Camera* cam)
 {
-    // 1. Start with an identity matrix
-    Mat4 view;
-    mat4_identity(&view);
-
-    // 2. Create the negative position translation
-    Mat4 translation = mat4_translate((Vec3){-cam->position.x, -cam->position.y, -cam->position.z});
-
-    // 3. Create the Y-axis rotation (Yaw) based on where we are facing
+    /* No translation: subtracting the camera happens in doubles, per object */
     Mat4 rotation_y = mat4_rotate_y(cam->current_yaw);
-
-    // 4. Create the X-axis rotation (Pitch) for the overhead 3D view tilt
     Mat4 rotation_x = mat4_rotate_x(cam->pitch);
+    return mat4_multiply(rotation_x, rotation_y);
+}
 
-    // FIX: Multiply right-to-left: RotationX * RotationY * Translation
-    view = mat4_multiply(rotation_x, rotation_y);
-    view = mat4_multiply(view, translation);
-
-    return view;
+Mat4 camera_model_at(const Camera* cam, DVec3 world)
+{
+    return mat4_translate((Vec3){
+        (float)(world.x - cam->position.x),
+        (float)(world.y - cam->position.y),
+        (float)(world.z - cam->position.z) });
 }

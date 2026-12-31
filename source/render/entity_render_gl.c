@@ -195,17 +195,24 @@ void entity_gl_begin_pass(void)
 
 void entity_gl_upload_material(GbMaterial* mat)
 {
-    if (!mat || mat->gpu_handle != 0) return;
+    if (!mat) return;
 
-    glGenTextures(1, &mat->gpu_handle);
-    glBindTexture(GL_TEXTURE_2D, mat->gpu_handle);
+    GbTexture* texture = &mat->textures[GBMAT_ALBEDO];
+    if (!(mat->mask & (1u << GBMAT_ALBEDO)) || texture->gpu_handle != 0)
+        return;
+
+    glGenTextures(1, &texture->gpu_handle);
+    glBindTexture(GL_TEXTURE_2D, texture->gpu_handle);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8,
-                 (GLsizei)mat->width, (GLsizei)mat->height, 0,
-                 GL_RGBA, GL_UNSIGNED_BYTE, mat->pixels);
+                 (GLsizei)texture->width,
+                 (GLsizei)texture->height, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, texture->pixels);
+
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
@@ -236,9 +243,13 @@ void entity_gl_draw(const SkinnedGPUMesh*   mesh,
     glUniform1f(s_loc_intens,  sun->intensity);
 
     /* Bind material texture — fall back to white if none provided */
-    GLuint tex = (material && material->gpu_handle)
-               ? material->gpu_handle
-               : s_fallback_tex;
+	const GbTexture* albedo = material
+	    ? &material->textures[GBMAT_ALBEDO]
+	    : NULL;
+
+	GLuint tex = (albedo && (material->mask & (1u << GBMAT_ALBEDO)))
+	           ? albedo->gpu_handle
+	           : s_fallback_tex;
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, tex);

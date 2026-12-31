@@ -17,6 +17,8 @@ void platform_shutdown(void) {
     g_running = false;
 }
 
+void platform_exit(void);
+
 void platform_poll_events(void) {
     /* Input is IRQ-driven — nothing to poll */
     /* SELECT held for 3 seconds = quit, matching Escape on Linux */

@@ -6,6 +6,7 @@
 typedef enum
 {
     SKIN_GLYPHBORN,
+	SKIN_TEST,
     SKIN_COUNT,
 } Skin;
 
@@ -50,11 +51,13 @@ typedef struct UISkin
     Element checkbox;
     Element checkbox_checked;
 
+	Element textbox;
 } UISkin;
 
 const UISkin* ui_get_skin(void);
 void          ui_set_skin(Skin skin);
 void          ui_set_palette(uint32_t palette_index);
 void          ui_skins_init(void);
+const UISkin* ui_get_skins_array(void);
 
 #endif // !UI_SKIN_H

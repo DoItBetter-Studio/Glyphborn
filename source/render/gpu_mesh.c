@@ -8,7 +8,6 @@
  */
 
 #include "render/gpu_mesh.h"
-#include "render/sketch.h"     /* RasterVertex */
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>

@@ -3,15 +3,15 @@
     "cs_cz": "Czech",
     "da_dk": "Danish",
     "de_de": "German",
-    "en_au": "English",
-    "en_ca": "English",
-    "en_gb": "English",
-    "en_us": "English",
-    "es_es": "Spanish",
-    "es_mx": "Spanish",
+    "en_au": "English (AU)",
+    "en_ca": "English (CA)",
+    "en_gb": "English (UK)",
+    "en_us": "English (US)",
+    "es_es": "Spanish (ES)",
+    "es_mx": "Spanish (MX)",
     "fi_fi": "Finnish",
-    "fr_ca": "French",
-    "fr_fr": "French",
+    "fr_ca": "French (CA)",
+    "fr_fr": "French (FR)",
     "is_is": "Icelandic",
     "it_it": "Italian",
     "ja_jp": "Japanese",
@@ -19,19 +19,47 @@
     "nl_nl": "Dutch",
     "no_no": "Norwegian",
     "pl_pl": "Polish",
-    "pt_br": "Portuguese",
-    "pt_pt": "Portuguese",
+    "pt_br": "Portuguese (BR)",
+    "pt_pt": "Portuguese (PT)",
     "ru_ru": "Russian",
     "sv_se": "Swedish",
     "tr_tr": "Turkish",
     "uk_ua": "Ukrainian",
-    "zh_cn": "Chinese",
-    "zh_tw": "Chinese"
+    "zh_cn": "Chinese (Simplified)",
+    "zh_tw": "Chinese (Traditional)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
+      "back": "Back",
+      "exit": "Exit",
+      "mods": "Mods",
       "settings": "Settings",
       "start_game": "Start Game"
+    },
+    "settings": {
+      "audio": "Audio",
+      "language": "Language",
+      "master_volume": "Master",
+      "music_volume": "Music",
+      "palette": "Palette",
+      "sfx_volume": "SFX",
+      "skin": "UI Skin"
     }
   }
 }

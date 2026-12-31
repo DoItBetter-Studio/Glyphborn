@@ -3,6 +3,7 @@
 #include "platform/platform.h"
 #include "core/version.h"
 #include "resources.h"
+#include "input/input.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdint.h>
@@ -21,6 +22,10 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	switch (msg)
 	{
+	case WM_CHAR:
+		if (wParam >= 32 && wParam != 127)
+			input_text_push((uint32_t)wParam);
+		return 0;
 	case WM_CLOSE:
 		running = false;
 		return 0;
@@ -82,13 +87,18 @@ void platform_init(const PlatformWindowDesc* desc)
 
 void platform_shutdown(void)
 {
-	running = false;
 	timeEndPeriod(1);
 	if (hwnd) DestroyWindow(hwnd);
 }
 
+void platform_exit(void)
+{
+	running = false;
+}
+
 void platform_poll_events(void)
 {
+	input_text_clear();
 	MSG msg;
 	while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
 	{

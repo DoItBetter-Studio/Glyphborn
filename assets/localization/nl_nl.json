@@ -24,14 +24,42 @@
     "ru_ru": "Russisch",
     "sv_se": "Zweeds",
     "tr_tr": "Turks",
-    "uk_ua": "Oekraïens",
+    "uk_ua": "Oekra\u00EFens",
     "zh_cn": "Chinees (Vereenvoudigd)",
     "zh_tw": "Chinees (Traditioneel)"
   },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
+  },
   "ui": {
     "menu": {
+      "back": "Terug",
+      "exit": "Afsluiten",
+      "mods": "Mods",
       "settings": "Instellingen",
       "start_game": "Spel starten"
+    },
+    "settings": {
+      "audio": "Audio",
+      "language": "Taal",
+      "master_volume": "Master",
+      "music_volume": "Muziek",
+      "palette": "Palet",
+      "sfx_volume": "Effecten",
+      "skin": "UI-thema"
     }
   }
 }

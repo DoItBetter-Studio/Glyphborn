@@ -1,37 +1,65 @@
 {
   "locales": {
-    "cs_cz": "Čeština",
-    "da_dk": "Dánština",
-    "de_de": "Němčina",
-    "en_au": "Angličtina (AU)",
-    "en_ca": "Angličtina (CA)",
-    "en_gb": "Angličtina (UK)",
-    "en_us": "Angličtina (US)",
-    "es_es": "Španělština (ES)",
-    "es_mx": "Španělština (MX)",
-    "fi_fi": "Finština",
-    "fr_ca": "Francouzština (CA)",
-    "fr_fr": "Francouzština (FR)",
-    "is_is": "Islandština",
-    "it_it": "Italština",
-    "ja_jp": "Japonština",
-    "ko_kr": "Korejština",
-    "nl_nl": "Nizozemština",
-    "no_no": "Norština",
-    "pl_pl": "Polština",
-    "pt_br": "Portugalština (BR)",
-    "pt_pt": "Portugalština (PT)",
-    "ru_ru": "Ruština",
-    "sv_se": "Švédština",
-    "tr_tr": "Turečtina",
-    "uk_ua": "Ukrajinština",
-    "zh_cn": "Čínština (Zjednodušená)",
-    "zh_tw": "Čínština (Tradiční)"
+    "cs_cz": "\u010Ce\u0161tina",
+    "da_dk": "D\u00E1n\u0161tina",
+    "de_de": "N\u011Bm\u010Dina",
+    "en_au": "Angli\u010Dtina (AU)",
+    "en_ca": "Angli\u010Dtina (CA)",
+    "en_gb": "Angli\u010Dtina (UK)",
+    "en_us": "Angli\u010Dtina (US)",
+    "es_es": "\u0160pan\u011Bl\u0161tina (ES)",
+    "es_mx": "\u0160pan\u011Bl\u0161tina (MX)",
+    "fi_fi": "Fin\u0161tina",
+    "fr_ca": "Francouz\u0161tina (CA)",
+    "fr_fr": "Francouz\u0161tina (FR)",
+    "is_is": "Island\u0161tina",
+    "it_it": "Ital\u0161tina",
+    "ja_jp": "Japon\u0161tina",
+    "ko_kr": "Korej\u0161tina",
+    "nl_nl": "Nizozem\u0161tina",
+    "no_no": "Nor\u0161tina",
+    "pl_pl": "Pol\u0161tina",
+    "pt_br": "Portugal\u0161tina (BR)",
+    "pt_pt": "Portugal\u0161tina (PT)",
+    "ru_ru": "Ru\u0161tina",
+    "sv_se": "\u0160v\u00E9d\u0161tina",
+    "tr_tr": "Ture\u010Dtina",
+    "uk_ua": "Ukrajin\u0161tina",
+    "zh_cn": "\u010C\u00EDn\u0161tina (zjednodu\u0161en\u00E1)",
+    "zh_tw": "\u010C\u00EDn\u0161tina (tradi\u010Dn\u00ED)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
-      "settings": "Nastavení",
+      "back": "Zp\u011Bt",
+      "exit": "Odej\u00EDt",
+      "mods": "M\u00F3dy",
+      "settings": "Nastaven\u00ED",
       "start_game": "Spustit hru"
+    },
+    "settings": {
+      "audio": "Zvuk",
+      "language": "Jazyk",
+      "master_volume": "Hlavn\u00ED",
+      "music_volume": "Hudba",
+      "palette": "Paleta",
+      "sfx_volume": "Efekty",
+      "skin": "Vzhled UI"
     }
   }
 }

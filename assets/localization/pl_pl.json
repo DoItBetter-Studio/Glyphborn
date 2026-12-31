@@ -1,22 +1,22 @@
 {
   "locales": {
     "cs_cz": "Czeski",
-    "da_dk": "Duński",
+    "da_dk": "Du\u0144ski",
     "de_de": "Niemiecki",
     "en_au": "Angielski (AU)",
     "en_ca": "Angielski (CA)",
     "en_gb": "Angielski (UK)",
     "en_us": "Angielski (US)",
-    "es_es": "Hiszpański (ES)",
-    "es_mx": "Hiszpański (MX)",
-    "fi_fi": "Fiński",
+    "es_es": "Hiszpa\u0144ski (ES)",
+    "es_mx": "Hiszpa\u0144ski (MX)",
+    "fi_fi": "Fi\u0144ski",
     "fr_ca": "Francuski (CA)",
     "fr_fr": "Francuski (FR)",
     "is_is": "Islandzki",
-    "it_it": "Włoski",
-    "ja_jp": "Japoński",
-    "ko_kr": "Koreański",
-    "nl_nl": "Holenderski",
+    "it_it": "W\u0142oski",
+    "ja_jp": "Japo\u0144ski",
+    "ko_kr": "Korea\u0144ski",
+    "nl_nl": "Niderlandzki",
     "no_no": "Norweski",
     "pl_pl": "Polski",
     "pt_br": "Portugalski (BR)",
@@ -24,14 +24,42 @@
     "ru_ru": "Rosyjski",
     "sv_se": "Szwedzki",
     "tr_tr": "Turecki",
-    "uk_ua": "Ukraiński",
-    "zh_cn": "Chiński (Uproszczony)",
-    "zh_tw": "Chiński (Tradycyjny)"
+    "uk_ua": "Ukrai\u0144ski",
+    "zh_cn": "Chi\u0144ski (uproszczony)",
+    "zh_tw": "Chi\u0144ski (tradycyjny)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
+      "back": "Wstecz",
+      "exit": "Wyjd\u017A",
+      "mods": "Mody",
       "settings": "Ustawienia",
-      "start_game": "Rozpocznij grę"
+      "start_game": "Rozpocznij gr\u0119"
+    },
+    "settings": {
+      "audio": "D\u017Awi\u0119k",
+      "language": "J\u0119zyk",
+      "master_volume": "G\u0142\u00F3wny",
+      "music_volume": "Muzyka",
+      "palette": "Paleta",
+      "sfx_volume": "Efekty",
+      "skin": "Motyw interfejsu"
     }
   }
 }

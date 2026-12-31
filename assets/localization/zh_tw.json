@@ -1,37 +1,65 @@
 {
   "locales": {
-    "cs_cz": "捷克語",
-    "da_dk": "丹麥語",
-    "de_de": "德語",
-    "en_au": "英語 (澳洲)",
-    "en_ca": "英語 (加拿大)",
-    "en_gb": "英語 (英國)",
-    "en_us": "英語 (美國)",
-    "es_es": "西班牙語 (西班牙)",
-    "es_mx": "西班牙語 (墨西哥)",
-    "fi_fi": "芬蘭語",
-    "fr_ca": "法語 (加拿大)",
-    "fr_fr": "法語 (法國)",
-    "is_is": "冰島語",
-    "it_it": "義大利語",
-    "ja_jp": "日語",
-    "ko_kr": "韓語",
-    "nl_nl": "荷蘭語",
-    "no_no": "挪威語",
-    "pl_pl": "波蘭語",
-    "pt_br": "葡萄牙語 (巴西)",
-    "pt_pt": "葡萄牙語 (葡萄牙)",
-    "ru_ru": "俄語",
-    "sv_se": "瑞典語",
-    "tr_tr": "土耳其語",
-    "uk_ua": "烏克蘭語",
-    "zh_cn": "簡體中文",
-    "zh_tw": "繁體中文"
+    "cs_cz": "\u6377\u514B\u8A9E",
+    "da_dk": "\u4E39\u9EA5\u8A9E",
+    "de_de": "\u5FB7\u8A9E",
+    "en_au": "\u82F1\u8A9E (\u6FB3\u6D32)",
+    "en_ca": "\u82F1\u8A9E (\u52A0\u62FF\u5927)",
+    "en_gb": "\u82F1\u8A9E (\u82F1\u570B)",
+    "en_us": "\u82F1\u8A9E (\u7F8E\u570B)",
+    "es_es": "\u897F\u73ED\u7259\u8A9E (\u897F\u73ED\u7259)",
+    "es_mx": "\u897F\u73ED\u7259\u8A9E (\u58A8\u897F\u54E5)",
+    "fi_fi": "\u82AC\u862D\u8A9E",
+    "fr_ca": "\u6CD5\u8A9E (\u52A0\u62FF\u5927)",
+    "fr_fr": "\u6CD5\u8A9E (\u6CD5\u570B)",
+    "is_is": "\u51B0\u5CF6\u8A9E",
+    "it_it": "\u7FA9\u5927\u5229\u8A9E",
+    "ja_jp": "\u65E5\u8A9E",
+    "ko_kr": "\u97D3\u8A9E",
+    "nl_nl": "\u8377\u862D\u8A9E",
+    "no_no": "\u632A\u5A01\u8A9E",
+    "pl_pl": "\u6CE2\u862D\u8A9E",
+    "pt_br": "\u8461\u8404\u7259\u8A9E (\u5DF4\u897F)",
+    "pt_pt": "\u8461\u8404\u7259\u8A9E (\u8461\u8404\u7259)",
+    "ru_ru": "\u4FC4\u8A9E",
+    "sv_se": "\u745E\u5178\u8A9E",
+    "tr_tr": "\u571F\u8033\u5176\u8A9E",
+    "uk_ua": "\u70CF\u514B\u862D\u8A9E",
+    "zh_cn": "\u7C21\u9AD4\u4E2D\u6587",
+    "zh_tw": "\u7E41\u9AD4\u4E2D\u6587"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
-      "settings": "設定",
-      "start_game": "開始遊戲"
+      "back": "\u8FD4\u56DE",
+      "exit": "\u9000\u51FA",
+      "mods": "MOD",
+      "settings": "\u8A2D\u5B9A",
+      "start_game": "\u958B\u59CB\u904A\u6232"
+    },
+    "settings": {
+      "audio": "\u97F3\u8A0A",
+      "language": "\u8A9E\u8A00",
+      "master_volume": "\u4E3B\u97F3\u91CF",
+      "music_volume": "\u97F3\u6A02",
+      "palette": "\u8ABF\u8272\u76E4",
+      "sfx_volume": "\u97F3\u6548",
+      "skin": "\u4ECB\u9762\u5916\u89C0"
     }
   }
 }

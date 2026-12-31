@@ -13,6 +13,7 @@
 #include "platform/platform.h"
 #include "core/version.h"
 #include "generated/Icon.h"
+#include "input/input.h"
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/Xatom.h>
@@ -202,7 +203,11 @@ void platform_shutdown(void)
         XCloseDisplay(display);
         display = NULL;
     }
-    running = false;
+}
+
+void platform_exit(void)
+{
+	running = false;
 }
 
 void platform_poll_events(void)
@@ -221,9 +226,23 @@ void platform_poll_events(void)
         }
         else if (event.type == KeyPress)
         {
-            KeySym key = XLookupKeysym(&event.xkey, 0);
-            if (key == XK_Escape)
+            KeySym sym = 0;
+			char buf[8];
+			int n = XLookupString(&event.xkey, buf, sizeof(buf), &sym, NULL);
+			
+            if (sym == XK_Escape)
                 running = false;
+			
+			/* Editing keys: edges come from input_update keymap - skip queue */
+			if (sym == XK_BackSpace || sym == XK_Return || sym == XK_Left || sym == XK_Right)
+				continue;
+			
+			for (int i = 0; i < n; i++)
+			{
+				unsigned char c = (unsigned char)buf[i];
+				if (c >= 32)
+					input_text_push((uint32_t)c);
+			}
         }
     }
 }

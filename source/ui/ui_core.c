@@ -1,5 +1,6 @@
 #include "ui/ui_core.h"
 #include "ui/ui.h"
+#include "input/input.h"
 
 int32_t ui_gen_id(void)
 {
@@ -18,6 +19,7 @@ void ui_begin_frame(int32_t mouse_x, int32_t mouse_y, bool mouse_down, bool nav_
     g_ui.clip_y = 0;
     g_ui.clip_w = FB_WIDTH;
     g_ui.clip_h = FB_HEIGHT;
+	g_ui.frame++;
 
     if (g_ui.focused_id == 0)
         g_ui.focused_id = 1;
@@ -29,4 +31,9 @@ void ui_end_frame(void)
     {
         g_ui.active_item = 0;
     }
+
+	if (g_ui.mouse_down && g_ui.hot_item == 0 && g_ui.active_item == 0)
+	    g_ui.text_focus_id = 0;
+
+	input_set_text_capture(g_ui.text_focus_id != 0);
 }

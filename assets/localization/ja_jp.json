@@ -1,37 +1,65 @@
 {
   "locales": {
-    "cs_cz": "チェコ語",
-    "da_dk": "デンマーク語",
-    "de_de": "ドイツ語",
-    "en_au": "英語（オーストラリア）",
-    "en_ca": "英語（カナダ）",
-    "en_gb": "英語（イギリス）",
-    "en_us": "英語（アメリカ）",
-    "es_es": "スペイン語（スペイン）",
-    "es_mx": "スペイン語（メキシコ）",
-    "fi_fi": "フィンランド語",
-    "fr_ca": "フランス語（カナダ）",
-    "fr_fr": "フランス語（フランス）",
-    "is_is": "アイスランド語",
-    "it_it": "イタリア語",
-    "ja_jp": "日本語",
-    "ko_kr": "韓国語",
-    "nl_nl": "オランダ語",
-    "no_no": "ノルウェー語",
-    "pl_pl": "ポーランド語",
-    "pt_br": "ポルトガル語（ブラジル）",
-    "pt_pt": "ポルトガル語（ポルトガル）",
-    "ru_ru": "ロシア語",
-    "sv_se": "スウェーデン語",
-    "tr_tr": "トルコ語",
-    "uk_ua": "ウクライナ語",
-    "zh_cn": "中国語（簡体字）",
-    "zh_tw": "中国語（繁体字）"
+    "cs_cz": "\u30C1\u30A7\u30B3\u8A9E",
+    "da_dk": "\u30C7\u30F3\u30DE\u30FC\u30AF\u8A9E",
+    "de_de": "\u30C9\u30A4\u30C4\u8A9E",
+    "en_au": "\u82F1\u8A9E\uFF08\u30AA\u30FC\u30B9\u30C8\u30E9\u30EA\u30A2\uFF09",
+    "en_ca": "\u82F1\u8A9E\uFF08\u30AB\u30CA\u30C0\uFF09",
+    "en_gb": "\u82F1\u8A9E\uFF08\u30A4\u30AE\u30EA\u30B9\uFF09",
+    "en_us": "\u82F1\u8A9E\uFF08\u30A2\u30E1\u30EA\u30AB\uFF09",
+    "es_es": "\u30B9\u30DA\u30A4\u30F3\u8A9E\uFF08\u30B9\u30DA\u30A4\u30F3\uFF09",
+    "es_mx": "\u30B9\u30DA\u30A4\u30F3\u8A9E\uFF08\u30E1\u30AD\u30B7\u30B3\uFF09",
+    "fi_fi": "\u30D5\u30A3\u30F3\u30E9\u30F3\u30C9\u8A9E",
+    "fr_ca": "\u30D5\u30E9\u30F3\u30B9\u8A9E\uFF08\u30AB\u30CA\u30C0\uFF09",
+    "fr_fr": "\u30D5\u30E9\u30F3\u30B9\u8A9E\uFF08\u30D5\u30E9\u30F3\u30B9\uFF09",
+    "is_is": "\u30A2\u30A4\u30B9\u30E9\u30F3\u30C9\u8A9E",
+    "it_it": "\u30A4\u30BF\u30EA\u30A2\u8A9E",
+    "ja_jp": "\u65E5\u672C\u8A9E",
+    "ko_kr": "\u97D3\u56FD\u8A9E",
+    "nl_nl": "\u30AA\u30E9\u30F3\u30C0\u8A9E",
+    "no_no": "\u30CE\u30EB\u30A6\u30A7\u30FC\u8A9E",
+    "pl_pl": "\u30DD\u30FC\u30E9\u30F3\u30C9\u8A9E",
+    "pt_br": "\u30DD\u30EB\u30C8\u30AC\u30EB\u8A9E\uFF08\u30D6\u30E9\u30B8\u30EB\uFF09",
+    "pt_pt": "\u30DD\u30EB\u30C8\u30AC\u30EB\u8A9E\uFF08\u30DD\u30EB\u30C8\u30AC\u30EB\uFF09",
+    "ru_ru": "\u30ED\u30B7\u30A2\u8A9E",
+    "sv_se": "\u30B9\u30A6\u30A7\u30FC\u30C7\u30F3\u8A9E",
+    "tr_tr": "\u30C8\u30EB\u30B3\u8A9E",
+    "uk_ua": "\u30A6\u30AF\u30E9\u30A4\u30CA\u8A9E",
+    "zh_cn": "\u4E2D\u56FD\u8A9E\uFF08\u7C21\u4F53\u5B57\uFF09",
+    "zh_tw": "\u4E2D\u56FD\u8A9E\uFF08\u7E41\u4F53\u5B57\uFF09"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
-      "settings": "設定",
-      "start_game": "ゲーム開始"
+      "back": "\u623B\u308B",
+      "exit": "\u7D42\u4E86",
+      "mods": "MOD",
+      "settings": "\u8A2D\u5B9A",
+      "start_game": "\u30B2\u30FC\u30E0\u958B\u59CB"
+    },
+    "settings": {
+      "audio": "\u30AA\u30FC\u30C7\u30A3\u30AA",
+      "language": "\u8A00\u8A9E",
+      "master_volume": "\u30DE\u30B9\u30BF\u30FC",
+      "music_volume": "\u97F3\u697D",
+      "palette": "\u30D1\u30EC\u30C3\u30C8",
+      "sfx_volume": "\u52B9\u679C\u97F3",
+      "skin": "UI\u30B9\u30AD\u30F3"
     }
   }
 }

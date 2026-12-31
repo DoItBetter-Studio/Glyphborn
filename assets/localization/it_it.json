@@ -28,10 +28,38 @@
     "zh_cn": "Cinese (Semplificato)",
     "zh_tw": "Cinese (Tradizionale)"
   },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
+  },
   "ui": {
     "menu": {
+      "back": "Indietro",
+      "exit": "Esci",
+      "mods": "Mods",
       "settings": "Impostazioni",
       "start_game": "Avvia gioco"
+    },
+    "settings": {
+      "audio": "Audio",
+      "language": "Lingua",
+      "master_volume": "Principale",
+      "music_volume": "Musica",
+      "palette": "Tavolozza",
+      "sfx_volume": "Effetti",
+      "skin": "Tema interfaccia"
     }
   }
 }

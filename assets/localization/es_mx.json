@@ -1,26 +1,26 @@
 {
   "locales": {
     "cs_cz": "Checo",
-    "da_dk": "Danés",
-    "de_de": "Alemán",
-    "en_au": "Inglés (AU)",
-    "en_ca": "Inglés (CA)",
-    "en_gb": "Inglés (UK)",
-    "en_us": "Inglés (US)",
-    "es_es": "Español (ES)",
-    "es_mx": "Español (MX)",
-    "fi_fi": "Finlandés",
-    "fr_ca": "Francés (CA)",
-    "fr_fr": "Francés (FR)",
-    "is_is": "Islandés",
+    "da_dk": "Dan\u00E9s",
+    "de_de": "Alem\u00E1n",
+    "en_au": "Ingl\u00E9s (AU)",
+    "en_ca": "Ingl\u00E9s (CA)",
+    "en_gb": "Ingl\u00E9s (UK)",
+    "en_us": "Ingl\u00E9s (US)",
+    "es_es": "Espa\u00F1ol (ES)",
+    "es_mx": "Espa\u00F1ol (MX)",
+    "fi_fi": "Finland\u00E9s",
+    "fr_ca": "Franc\u00E9s (CA)",
+    "fr_fr": "Franc\u00E9s (FR)",
+    "is_is": "Island\u00E9s",
     "it_it": "Italiano",
-    "ja_jp": "Japonés",
+    "ja_jp": "Japon\u00E9s",
     "ko_kr": "Coreano",
-    "nl_nl": "Holandés",
+    "nl_nl": "Holand\u00E9s",
     "no_no": "Noruego",
     "pl_pl": "Polaco",
-    "pt_br": "Portugués (BR)",
-    "pt_pt": "Portugués (PT)",
+    "pt_br": "Portugu\u00E9s (BR)",
+    "pt_pt": "Portugu\u00E9s (PT)",
     "ru_ru": "Ruso",
     "sv_se": "Sueco",
     "tr_tr": "Turco",
@@ -28,10 +28,38 @@
     "zh_cn": "Chino (Simplificado)",
     "zh_tw": "Chino (Tradicional)"
   },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
+  },
   "ui": {
     "menu": {
+      "back": "Atr\u00E1s",
+      "exit": "Salir",
+      "mods": "Mods",
       "settings": "Opciones",
       "start_game": "Iniciar juego"
+    },
+    "settings": {
+      "audio": "Audio",
+      "language": "Idioma",
+      "master_volume": "General",
+      "music_volume": "M\u00FAsica",
+      "palette": "Paleta",
+      "sfx_volume": "Efectos",
+      "skin": "Tema de interfaz"
     }
   }
 }

@@ -28,10 +28,38 @@
     "zh_cn": "Kinesisk (Forenklet)",
     "zh_tw": "Kinesisk (Tradisjonell)"
   },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
+  },
   "ui": {
     "menu": {
+      "back": "Tilbake",
+      "exit": "Avslutt",
+      "mods": "Mods",
       "settings": "Innstillinger",
       "start_game": "Start spill"
+    },
+    "settings": {
+      "audio": "Lyd",
+      "language": "Spr\u00E5k",
+      "master_volume": "Master",
+      "music_volume": "Musikk",
+      "palette": "Palett",
+      "sfx_volume": "Lydeffekter",
+      "skin": "UI-tema"
     }
   }
 }

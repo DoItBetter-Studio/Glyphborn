@@ -1,14 +1,15 @@
-#ifdef __linux__
-#include "input/input.h"
+#if defined(__linux__) && !defined(__YGGDRASIL__)
+
+#include "input/input_backend.h"
 #include "render/render.h"
 #include <X11/Xlib.h>
 #include <X11/keysym.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <linux/joystick.h>
-#include <unistd.h>
-#include <string.h>
 #include <stdio.h>
-#include <errno.h>
+#include <string.h>
+#include <unistd.h>
 
 typedef struct {
     Display* display;
@@ -16,162 +17,116 @@ typedef struct {
     GC       gc;
 } X11Context;
 
-static InputMapping button_mappings[BUTTON_COUNT] = {
-    [BUTTON_UP]           = { XK_w,      0x01 },
-    [BUTTON_DOWN]         = { XK_s,      0x02 },
-    [BUTTON_LEFT]         = { XK_a,      0x04 },
-    [BUTTON_RIGHT]        = { XK_d,      0x08 },
-    [BUTTON_A]            = { XK_z,      0x10 },
-    [BUTTON_B]            = { XK_x,      0x20 },
-    [BUTTON_X]            = { XK_q,      0x40 },
-    [BUTTON_Y]            = { XK_e,      0x80 },
-    [BUTTON_LEFT_BUMPER]  = { XK_l,      0x100 },
-    [BUTTON_RIGHT_BUMPER] = { XK_r,      0x200 },
-    [BUTTON_START]        = { XK_Return, 0x400 },
-    [BUTTON_SELECT]       = { XK_Tab,    0x800 },
+static Display* s_display;
+static Window   s_window;
+static Cursor   s_blank;
+static int      s_pad = -1;
+static float    s_axis[8] = { 0, 0, -1, 0, 0, -1, 0, 0 };   /* triggers rest at -1 */
+static bool     s_button[16];
+static bool     s_captured;
+static int      s_anchor_x, s_anchor_y;
+
+static const struct { int code; KeySym sym; } SPECIAL[] = {
+    { CODE_BACKSPACE, XK_BackSpace }, { CODE_TAB, XK_Tab }, { CODE_ENTER, XK_Return },
+    { CODE_ESCAPE, XK_Escape }, { CODE_SPACE, XK_space }, { CODE_SHIFT, XK_Shift_L },
+    { CODE_CTRL, XK_Control_L }, { CODE_ALT, XK_Alt_L }, { CODE_UP, XK_Up },
+    { CODE_DOWN, XK_Down }, { CODE_LEFT, XK_Left }, { CODE_RIGHT, XK_Right },
 };
 
-static InputState input_state;
-static Display* display = NULL;
-static Window window = 0;
-static int joystick_fd = -1;
+/* Button numbers as the xpad driver reports them */
+static const int PAD_MAP[11] = { PAD_A, PAD_B, PAD_X, PAD_Y, PAD_LB, PAD_RB,
+                                 PAD_BACK, PAD_START, CODE_NONE, PAD_LS, PAD_RS };
 
-void input_init(void* platform_context)
+void input_backend_init(void* platform_context)
 {
-    memset(&input_state, 0, sizeof(InputState));
+    if (platform_context) {
+        X11Context* ctx = platform_context;
+        s_display = ctx->display;
+        s_window  = ctx->window;
 
-    if (platform_context)
-    {
-        X11Context* ctx = (X11Context*)platform_context;
-        display = ctx->display;
-        window  = ctx->window;
+        char empty = 0;
+        XColor black = {0};
+        Pixmap pixmap = XCreateBitmapFromData(s_display, s_window, &empty, 1, 1);
+        s_blank = XCreatePixmapCursor(s_display, pixmap, pixmap, &black, &black, 0, 0);
+        XFreePixmap(s_display, pixmap);
     }
-
-    joystick_fd = open("/dev/input/js0", O_RDONLY | O_NONBLOCK);
-    if (joystick_fd < 0)
-    {
-        printf("Failed to open joystick device: %s\n", strerror(errno));
-        joystick_fd = -1;
-    }
+    s_pad = open("/dev/input/js0", O_RDONLY | O_NONBLOCK);
+    if (s_pad < 0) printf("No joystick: %s\n", strerror(errno));
 }
 
-void input_update(void)
+static bool key(const char keys[32], KeySym sym)
 {
-    /* 1. Latch previous frame states */
-    for (int i = 0; i < BUTTON_COUNT; ++i)
-        input_state.button_prev[i] = input_state.button_down[i];
-
-    input_state.mouse_prev = input_state.mouse_down;
-
-    /* 2. Update X11 Keyboard & Mouse */
-    if (display && window)
-    {
-        /* Query global keyboard map */
-        char keys[32];
-        XQueryKeymap(display, keys);
-
-        for (int i = 0; i < BUTTON_COUNT; ++i)
-        {
-            KeySym keysym = button_mappings[i].keyboard_key;
-            KeyCode keycode = XKeysymToKeycode(display, keysym);
-            
-            if (keycode != 0)
-            {
-                bool key_down = (keys[keycode / 8] & (1 << (keycode % 8))) != 0;
-                input_state.button_down[i] = key_down;
-            }
-        }
-
-        /* Query Mouse Pointer, Window Dimensions & Left Click state */
-        Window root_return, child_return;
-        int root_x, root_y;
-        int win_x, win_y;
-        unsigned int mask_return;
-        XWindowAttributes wa;
-
-        if (XQueryPointer(display, window, &root_return, &child_return,
-                          &root_x, &root_y, &win_x, &win_y, &mask_return) &&
-            XGetWindowAttributes(display, window, &wa))
-        {
-            int win_w = wa.width;
-            int win_h = wa.height;
-
-            if (win_w > 0 && win_h > 0)
-            {
-                /* 1. Mirror the aspect ratio math from render_present */
-                const float TARGET_ASPECT = (float)FB_WIDTH / FB_HEIGHT;
-                float win_aspect = (float)win_w / (float)win_h;
-
-                int vp_x = 0, vp_y = 0;
-                int vp_w = win_w, vp_h = win_h;
-
-                if (win_aspect > TARGET_ASPECT)
-                {
-                    /* Pillarboxed (black bars on left/right) */
-                    vp_w = (int)(win_h * TARGET_ASPECT);
-                    vp_x = (win_w - vp_w) / 2;
-                }
-                else
-                {
-                    /* Letterboxed (black bars on top/bottom) */
-                    vp_h = (int)(win_w / TARGET_ASPECT);
-                    vp_y = (win_h - vp_h) / 2;
-                }
-
-                /* 2. Subtract offset and scale relative to viewport size */
-                float norm_x = (float)(win_x - vp_x) / (float)vp_w;
-                float norm_y = (float)(win_y - vp_y) / (float)vp_h;
-
-                int32_t mouse_x = (int32_t)(norm_x * FB_WIDTH);
-                int32_t mouse_y = (int32_t)(norm_y * FB_HEIGHT);
-
-                /* 3. Clamp inside 640x360 bounds */
-                if (mouse_x < 0) mouse_x = 0;
-                if (mouse_x >= FB_WIDTH) mouse_x = FB_WIDTH - 1;
-
-                if (mouse_y < 0) mouse_y = 0;
-                if (mouse_y >= FB_HEIGHT) mouse_y = FB_HEIGHT - 1;
-
-                input_state.mouse_x = mouse_x;
-                input_state.mouse_y = mouse_y;
-            }
-            else
-            {
-                input_state.mouse_x = (int32_t)win_x;
-                input_state.mouse_y = (int32_t)win_y;
-            }
-
-            /* Button1Mask corresponds to Left Mouse Button */
-            input_state.mouse_down = (mask_return & Button1Mask) != 0;
-        }
-    }
-
-    /* 3. Update Joystick */
-    if (joystick_fd >= 0)
-    {
-        struct js_event js;
-        while (read(joystick_fd, &js, sizeof(js)) > 0)
-        {
-            if (js.type & JS_EVENT_BUTTON)
-            {
-                if (js.number < BUTTON_COUNT)
-                    input_state.button_down[js.number] = (js.value != 0);
-            }
-        }
-    }
+    KeyCode code = XKeysymToKeycode(s_display, sym);
+    return code && ((keys[code / 8] >> (code % 8)) & 1);
 }
 
-/* Button API */
-bool input_get_button(InputKey key)   { return input_state.button_down[key]; }
-bool input_button_down(InputKey key) { return input_state.button_down[key] && !input_state.button_prev[key]; }
-bool input_button_up(InputKey key)   { return !input_state.button_down[key] && input_state.button_prev[key]; }
+static void poll_desk(RawInput* raw, bool capture)
+{
+    char keys[32];
+    XQueryKeymap(s_display, keys);
+    for (int c = 'A'; c <= 'Z'; c++) raw->down[c] = key(keys, XK_a + (c - 'A'));
+    for (int c = '0'; c <= '9'; c++) raw->down[c] = key(keys, XK_0 + (c - '0'));
+    for (int i = 0; i < 12; i++)     raw->down[CODE_F1 + i] = key(keys, XK_F1 + i);
+    for (size_t i = 0; i < sizeof(SPECIAL) / sizeof(SPECIAL[0]); i++)
+        raw->down[SPECIAL[i].code] = key(keys, SPECIAL[i].sym);
 
-/* Mouse API */
-int32_t input_get_mouse_x(void)      { return input_state.mouse_x; }
-int32_t input_get_mouse_y(void)      { return input_state.mouse_y; }
+    Window root, child;
+    int rx, ry, x, y;
+    unsigned int mask;
+    XWindowAttributes wa;
+    if (!XQueryPointer(s_display, s_window, &root, &child, &rx, &ry, &x, &y, &mask) ||
+        !XGetWindowAttributes(s_display, s_window, &wa))
+        return;
+    raw->down[MOUSE_LEFT]   = (mask & Button1Mask) != 0;
+    raw->down[MOUSE_MIDDLE] = (mask & Button2Mask) != 0;
+    raw->down[MOUSE_RIGHT]  = (mask & Button3Mask) != 0;
 
-bool input_get_mouse_button(void)    { return input_state.mouse_down; }
-bool input_mouse_button_down(void)   { return input_state.mouse_down && !input_state.mouse_prev; }
-bool input_mouse_button_up(void)     { return !input_state.mouse_down && input_state.mouse_prev; }
+    if (capture && !s_captured) {
+        s_anchor_x = x;
+        s_anchor_y = y;
+        XDefineCursor(s_display, s_window, s_blank);
+    } else if (!capture && s_captured) {
+        XUndefineCursor(s_display, s_window);
+    } else if (capture) {
+        raw->mouse_dx = (float)(x - s_anchor_x);
+        raw->mouse_dy = (float)(y - s_anchor_y);
+        XWarpPointer(s_display, None, s_window, 0, 0, 0, 0, s_anchor_x, s_anchor_y);
+    }
+    s_captured = capture;
+    if (capture || wa.width <= 0 || wa.height <= 0) return;
+
+    int vw = wa.width, vh = wa.height;
+    if ((float)vw / vh > (float)FB_WIDTH / FB_HEIGHT) vw = vh * FB_WIDTH / FB_HEIGHT;
+    else                                              vh = vw * FB_HEIGHT / FB_WIDTH;
+    int mx = (int)((float)(x - (wa.width - vw) / 2) / vw * FB_WIDTH);
+    int my = (int)((float)(y - (wa.height - vh) / 2) / vh * FB_HEIGHT);
+    raw->mouse_x = mx < 0 ? 0 : mx >= FB_WIDTH ? FB_WIDTH - 1 : mx;
+    raw->mouse_y = my < 0 ? 0 : my >= FB_HEIGHT ? FB_HEIGHT - 1 : my;
+}
+
+void input_backend_poll(RawInput* raw, bool capture)
+{
+    if (s_display && s_window) poll_desk(raw, capture);
+    if (s_pad < 0) return;
+
+    struct js_event e;
+    while (read(s_pad, &e, sizeof(e)) == sizeof(e)) {
+        int type = e.type & ~JS_EVENT_INIT;
+        if (type == JS_EVENT_AXIS && e.number < 8)    s_axis[e.number] = e.value / 32767.0f;
+        if (type == JS_EVENT_BUTTON && e.number < 16) s_button[e.number] = e.value != 0;
+    }
+    for (int i = 0; i < 11; i++)
+        if (PAD_MAP[i] != CODE_NONE) raw->down[PAD_MAP[i]] = s_button[i];
+    raw->lx = s_axis[0];
+    raw->ly = -s_axis[1];
+    raw->rx = s_axis[3];
+    raw->ry = -s_axis[4];
+    raw->down[PAD_LT]    = s_axis[2] > -0.5f;
+    raw->down[PAD_RT]    = s_axis[5] > -0.5f;
+    raw->down[PAD_LEFT]  = s_axis[6] < -0.5f;
+    raw->down[PAD_RIGHT] = s_axis[6] > 0.5f;
+    raw->down[PAD_UP]    = s_axis[7] < -0.5f;
+    raw->down[PAD_DOWN]  = s_axis[7] > 0.5f;
+}
 
 #endif

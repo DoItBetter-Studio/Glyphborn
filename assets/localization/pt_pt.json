@@ -1,37 +1,65 @@
 {
   "locales": {
     "cs_cz": "Checo",
-    "da_dk": "Dinamarquês",
-    "de_de": "Alemão",
-    "en_au": "Inglês (AU)",
-    "en_ca": "Inglês (CA)",
-    "en_gb": "Inglês (UK)",
-    "en_us": "Inglês (US)",
+    "da_dk": "Dinamarqu\u00EAs",
+    "de_de": "Alem\u00E3o",
+    "en_au": "Ingl\u00EAs (AU)",
+    "en_ca": "Ingl\u00EAs (CA)",
+    "en_gb": "Ingl\u00EAs (UK)",
+    "en_us": "Ingl\u00EAs (US)",
     "es_es": "Espanhol (ES)",
     "es_mx": "Espanhol (MX)",
-    "fi_fi": "Finlandês",
-    "fr_ca": "Francês (CA)",
-    "fr_fr": "Francês (FR)",
-    "is_is": "Islandês",
+    "fi_fi": "Finland\u00EAs",
+    "fr_ca": "Franc\u00EAs (CA)",
+    "fr_fr": "Franc\u00EAs (FR)",
+    "is_is": "Island\u00EAs",
     "it_it": "Italiano",
-    "ja_jp": "Japonês",
+    "ja_jp": "Japon\u00EAs",
     "ko_kr": "Coreano",
-    "nl_nl": "Holandês",
-    "no_no": "Norueguês",
+    "nl_nl": "Holand\u00EAs",
+    "no_no": "Noruegu\u00EAs",
     "pl_pl": "Polaco",
-    "pt_br": "Português (BR)",
-    "pt_pt": "Português (PT)",
+    "pt_br": "Portugu\u00EAs (BR)",
+    "pt_pt": "Portugu\u00EAs (PT)",
     "ru_ru": "Russo",
     "sv_se": "Sueco",
     "tr_tr": "Turco",
     "uk_ua": "Ucraniano",
-    "zh_cn": "Chinês (Simplificado)",
-    "zh_tw": "Chinês (Tradicional)"
+    "zh_cn": "Chin\u00EAs (Simplificado)",
+    "zh_tw": "Chin\u00EAs (Tradicional)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
-      "settings": "Definições",
+      "back": "Voltar",
+      "exit": "Sair",
+      "mods": "Mods",
+      "settings": "Defini\u00E7\u00F5es",
       "start_game": "Iniciar jogo"
+    },
+    "settings": {
+      "audio": "\u00C1udio",
+      "language": "Idioma",
+      "master_volume": "Geral",
+      "music_volume": "M\u00FAsica",
+      "palette": "Paleta",
+      "sfx_volume": "Efeitos",
+      "skin": "Tema da interface"
     }
   }
 }

@@ -24,6 +24,7 @@ static char *damascus_strdup(const char *s)
 typedef struct {
     char *key;          /* owned full_id */
     void *value;        /* owned by the registry */
+	uint32_t index;
     bool  occupied;
 } RegSlot;
 
@@ -33,6 +34,9 @@ struct Registry {
     RegSlot       *slots;
     size_t         capacity;
     size_t         count;
+	void **order;
+	uint32_t order_count;
+	uint32_t order_cap;
 };
 
 static unsigned hash_str(const char *s)
@@ -66,6 +70,7 @@ static bool registry_grow(Registry *reg)
     size_t new_cap = old_cap ? old_cap * 2 : REG_INITIAL_CAP;
     RegSlot *neu   = calloc(new_cap, sizeof(RegSlot));
     if (!neu) return false;
+
 
     reg->slots    = neu;
     reg->capacity = new_cap;
@@ -123,21 +128,33 @@ void registry_destroy(Registry *reg)
 
 bool registry_register(Registry *reg, const char *full_id, void *entry)
 {
-    if (!reg || !full_id) return false;
-    if (registry_exists(reg, full_id)) return false;
+    if (!reg || !full_id || !entry) return false;
+	if (find_slot(reg, full_id, false)) return false;	// duplicate id
 
-    if (reg->count * 4 >= reg->capacity * 3) {
-        if (!registry_grow(reg)) return false;
-    }
+    if (reg->count * 4 >= reg->capacity * 3 && !registry_grow(reg))
+		return false;
+	
+	if (reg->order_count == reg->order_cap) {
+		uint32_t nc = reg->order_cap ? reg->order_cap * 2 : 32;
+		void **n = realloc(reg->order, nc * sizeof(*n));
+		if (!n) return false;
+		reg->order		= n;
+		reg->order_cap 	= nc;
+	}
 
-    RegSlot *s = find_slot(reg, full_id, true);
-    if (!s) return false;
+	char* key = damascus_strdup(full_id);
+	if (!key) return false;
 
-    s->key      = damascus_strdup(full_id);
-    s->value    = entry;
-    s->occupied = true;
-    reg->count++;
-    return s->key != NULL;
+	RegSlot *s = find_slot(reg, full_id, true);
+	if (!s) { free(key); return false; }
+
+	s->key		= key;
+	s->value	= entry;
+	s->occupied = true;
+	s->index	= reg->order_count;
+	reg->order[reg->order_count++] = entry;
+	reg->count++;
+	return true;
 }
 
 bool registry_replace(Registry *reg, const char *full_id, void *entry)
@@ -149,6 +166,7 @@ bool registry_replace(Registry *reg, const char *full_id, void *entry)
         if (reg->free_fn && s->value)
             reg->free_fn(s->value);
         s->value = entry;
+		reg->order[s->index] = entry;
         return true;
     }
     return registry_register(reg, full_id, entry);
@@ -177,6 +195,19 @@ void registry_foreach(Registry *reg, RegistryWalkFn fn, void *ctx)
 const char *registry_type_name(const Registry *reg)
 {
     return reg ? reg->type_name : NULL;
+}
+
+uint32_t registry_count(const Registry* r) {
+	return r ? r->order_count : 0;
+}
+
+void* registry_at(const Registry* r, uint32_t i) {
+	return (r && r->order_count) ? r->order[i] : NULL;
+}
+
+uint32_t registry_index_of(Registry* r, const char* id) {
+	RegSlot* s = r ? find_slot(r, id , false) : NULL;
+	return s ? s->index : UINT32_MAX;
 }
 
 /* ------------------------------------------------------------------ */

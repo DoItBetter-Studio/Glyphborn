@@ -17,4 +17,12 @@ void audio_shutdown(void);
 void audio_play_music(const unsigned char* music_data, bool interrupt);
 void audio_play_sound(const unsigned char* sound_data);
 
+void audio_set_master_volume(float v);
+void audio_set_music_volume(float v);
+void audio_set_sfx_volume(float v);
+
+float audio_get_master_volume(void);
+float audio_get_music_volume(void);
+float audio_get_sfx_volume(void);
+
 #endif // !AUDIO_H

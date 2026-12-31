@@ -135,8 +135,11 @@ ipch/
 bin/
 obj/
 Glyphborn/x64
-externals/yggdrasil
+externals/
 /data/scripts/*.xbc
 *.zip
 *.img
 *.raw
+data/
+wbm/
+assets/heightmaps/

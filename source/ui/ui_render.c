@@ -332,6 +332,12 @@ void ui_draw_text_wrapped(int32_t x, int32_t y, int32_t max_width,
         int32_t sheet_width = glyph.sheet_columns * glyph.glyph_width;
         int32_t draw_width = glyph.widths[glyph.tile_index];
 
+		if (cursor_x > x && cursor_x + draw_width > x + max_width)
+		{
+			cursor_x = x;
+			cursor_y += ASCII_TILESET_GLYPH_HEIGHT;
+		}
+
         int32_t clip_x2 = g_ui.clip_x + g_ui.clip_w;
         int32_t clip_y2 = g_ui.clip_y + g_ui.clip_h;
 

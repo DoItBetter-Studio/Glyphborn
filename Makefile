@@ -138,8 +138,10 @@ endif
 # ==========================================================
 XENOSCRIPT_DIR := externals/xenoscript
 XENOSCRIPT_VM_LINUX := $(XENOSCRIPT_DIR)/bin/libxenovm.a
+XENOSCRIPT_VM_WIN32 := $(XENOSCRIPT_DIR)/bin/libxenovm-win32.a
 XENOSCRIPT_VM_WIN64 := $(XENOSCRIPT_DIR)/bin/libxenovm-win64.a
 XENOSCRIPT_TOOLS_LINUX := $(addprefix $(XENOSCRIPT_DIR)/bin/,xenoc xar xenolsp)
+XENOSCRIPT_TOOLS_WIN32 := $(addprefix $(XENOSCRIPT_DIR)/bin/,xenoc32.exe xar32.exe xenolsp32.exe)
 XENOSCRIPT_TOOLS_WIN64 := $(addprefix $(XENOSCRIPT_DIR)/bin/,xenoc.exe xar.exe xenolsp.exe)
 
 CFLAGS_BASE += -std=c17 $(WARNFLAGS) -Iincludes -Iresources -I$(XENOSCRIPT_DIR)/includes -I$(XENOSCRIPT_DIR)/source/stdlib -MMD -MP
@@ -254,9 +256,10 @@ REGISTRY_JSON := $(shell find data/registry -name '*.json')
 # ==========================================================
 # 📁 Source Discovery
 # ==========================================================
-SRC_ALL    	:= $(shell find source -name '*.c')
-SRC_LINUX   	:= $(filter-out %_windows.c %_yggdrasil.c, $(SRC_ALL))
-SRC_WINDOWS 	:= $(filter-out %_linux.c %_yggdrasil.c, $(SRC_ALL))
+SRC_ALL			:= $(shell find source -name '*.c')
+SRC_ALL			:= $(filter-out source/scripting/glyphborn_host_declare.c,$(SRC_ALL))
+SRC_LINUX		:= $(filter-out %_windows.c %_yggdrasil.c, $(SRC_ALL))
+SRC_WINDOWS		:= $(filter-out %_linux.c %_yggdrasil.c, $(SRC_ALL))
 
 # REPLACE WITH ACTUAL SOURCES LATER
 # SRC_YGGDRASIL   := $(filter-out %_linux.c %_windows.c, $(SRC_ALL))
@@ -266,7 +269,7 @@ SRC_YGGDRASIL := $(SRC_LINUX)
 OBJDIR_LINUX 	:= obj/linux
 OBJDIR_WIN32 	:= obj/win32
 OBJDIR_WIN64 	:= obj/win64
-OBJDIR_YGG     := obj/yggdrasil
+OBJDIR_YGG      := obj/yggdrasil
 
 OBJ_LINUX		:= $(patsubst source/%.c,	$(OBJDIR_LINUX)/%.o,	$(SRC_LINUX))
 OBJ_WIN32		:= $(patsubst source/%.c,	$(OBJDIR_WIN32)/%.o,	$(SRC_WINDOWS))
@@ -357,7 +360,7 @@ $(BUILD_BASE)/%/linux/glyphborn_linux: $(OBJ_LINUX) $(OBJ_DATA_LINUX) $(XENOSCRI
 	$(eval $(call set_distro_flags,$*,Linux))
 	$(CC_LINUX) $(CFLAGS_LIN) $(CFLAGS_DEBUG) $(CFLAGS_VERSION) $(CFLAGS_DISTRO) \
 		$(OBJ_LINUX) $(OBJ_DATA_LINUX) $(XENOSCRIPT_VM_LINUX) -o $@ $(LDFLAGS_LIN) $(LDFLAGS_DISTRO)
-# 	$(STRIP_LINUX) --strip-unneeded $@
+	$(STRIP_LINUX) --strip-unneeded $@
 	@mkdir -p $(dir $@)/data
 	@cp -r data/volumes/* $(dir $@)/data
 	@mkdir -p $(dir $@)/tools
@@ -373,16 +376,18 @@ $(BUILD_BASE)/%/linux/glyphborn_linux: $(OBJ_LINUX) $(OBJ_DATA_LINUX) $(XENOSCRI
 # ==========================================================
 # 🪟 Win32 Build
 # ==========================================================
-$(BUILD_BASE)/%/win32/glyphborn_win32.exe: $(OBJ_WIN32)  $(OBJ_DATA_WIN32) $(OBJ_RC_WIN32)
+$(BUILD_BASE)/%/win32/glyphborn_win32.exe: $(OBJ_WIN32)  $(OBJ_DATA_WIN32) $(OBJ_RC_WIN32) $(XENOSCRIPT_VM_WIN32) $(XENOSCRIPT_TOOLS_WIN32)
 	@echo "🟨 ${YELLOW}[Win32/$*] Linking...${RESET}"
 	@mkdir -p $(dir $@)
 	$(eval $(call set_distro_flags,$*,Win32))
 	$(CC_WIN32) $(CFLAGS_BASE) $(CFLAGS_DEBUG) $(CFLAGS_VERSION) $(CFLAGS_DISTRO) \
 		-D_WIN32 -Wl,-subsystem,$(SUBSYSTEM) \
-		$(OBJ_WIN32) $(OBJ_DATA_WIN32) $(OBJ_RC_WIN32) -o $@ $(LDFLAGS_WIN) $(LDFLAGS_DISTRO)
+		$(OBJ_WIN32) $(OBJ_DATA_WIN32) $(OBJ_RC_WIN32) $(XENOSCRIPT_VM_WIN32) -o $@ $(LDFLAGS_WIN) $(LDFLAGS_DISTRO)
 	$(STRIP_WIN32) --strip-unneeded $@
 	@mkdir -p $(dir $@)/data
 	@cp -r data/volumes/* $(dir $@)/data
+	@mkdir -p $(dir $@)/tools
+	@cp $(XENOSCRIPT_TOOLS_WIN32) $(dir $@)/tools
 	@echo "   ${GREEN}✔ Built → $@${RESET}"
 
 
@@ -425,20 +430,31 @@ PACKABLE_DATA := $(shell find data -path data/volumes -prune -o \( \
     -o -name '*.locale' \) -print)
 ASSET_MAP_JSON  := data/volumes/asset_map.json
 
+# Track C/H + stdlib .xeno (and embed inputs) so edits invalidate the libs/tools.
+XENOSCRIPT_SRCS := $(shell find $(XENOSCRIPT_DIR)/source $(XENOSCRIPT_DIR)/includes \
+	$(XENOSCRIPT_DIR)/stdlib -type f \( \
+		-name '*.c' -o -name '*.h' -o -name '*.xeno' \
+	\) 2>/dev/null)
+
+XENOSCRIPT_STAMP := $(XENOSCRIPT_DIR)/bin/.glyphborn_xenoscript_stamp
+
 .PHONY: xenoscript-build
-xenoscript-build:
+xenoscript-build: $(XENOSCRIPT_STAMP)
+
+$(XENOSCRIPT_STAMP): $(XENOSCRIPT_SRCS)
+	@echo "📜 ${BLUE}Building XenoScript (sources changed)...${RESET}"
 	$(MAKE) -C $(XENOSCRIPT_DIR) stdlib
 	$(MAKE) -C $(XENOSCRIPT_DIR) bin/xenoc bin/xar bin/xenolsp \
+		bin/xenoc32.exe bin/xar32.exe bin/xenolsp32.exe \
 		bin/xenoc.exe bin/xar.exe bin/xenolsp.exe \
-		bin/libxenovm.a bin/libxenovm-win64.a
+		bin/libxenovm.a bin/libxenovm-win32.a bin/libxenovm-win64.a
+	@mkdir -p $(dir $@)
+	@touch $@
 
-$(XENOSCRIPT_VM_LINUX): | xenoscript-build
+$(XENOSCRIPT_VM_LINUX) $(XENOSCRIPT_VM_WIN32) $(XENOSCRIPT_VM_WIN64): $(XENOSCRIPT_STAMP)
 	@test -f $@
 
-$(XENOSCRIPT_VM_WIN64): | xenoscript-build
-	@test -f $@
-
-$(XENOSCRIPT_TOOLS_LINUX) $(XENOSCRIPT_TOOLS_WIN64): | xenoscript-build
+$(XENOSCRIPT_TOOLS_LINUX) $(XENOSCRIPT_TOOLS_WIN32) $(XENOSCRIPT_TOOLS_WIN64): $(XENOSCRIPT_STAMP)
 	@test -f $@
 
 $(ASSET_MAP_JSON): tools/build/pack_assets.py $(PACKABLE_DATA)
@@ -508,7 +524,7 @@ $(OBJ_RC_WIN64): resources/glyphborn.rc $(ICON_ICO)
 checksums:
 	@echo "🔑 ${BLUE}Generating SHA256 checksums for $(BUILD_BASE)${RESET}"
 	@mkdir -p $(BUILD_BASE)
-	@find $(BUILD_BASE) -type f ! -name "checksums.txt" -print0 | sort -z | xargs -0 sha256sum > $(BUILD_BASE)/checksums.txt
+	@find $(BUILD_BASE) -type f ! -name "checksums.txt" -print0 | xargs -0 -r sha256sum > $(BUILD_BASE)/checksums.txt
 	@echo "📄 ${YELLOW}Checksums saved to: $(BUILD_BASE)/checksums.txt${RESET}"
 
 

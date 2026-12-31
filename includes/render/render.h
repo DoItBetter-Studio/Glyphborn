@@ -4,9 +4,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define FB_WIDTH		960
 #define FB_HEIGHT		540
-#define MAX_VERTICES	4096
+#define FB_MIN_WIDTH  	720     // narrower windows keep 720 and letterbox the quad
+#define FB_MAX_WIDTH  	2880    // 16:3 triple monitor; wider windows pillarbox
+
+extern int32_t   g_fb_width;       // live width, updated once per frame
+extern uint32_t* framebuffer_ui;   // FB_MAX_WIDTH * FB_HEIGHT, row stride = g_fb_width
+#define FB_WIDTH (g_fb_width)      // all 18 existing uses keep compiling
 
 /**
  * Framebuffers used by the renderer.
@@ -17,14 +21,7 @@
  * Note: These arrays are declared `extern` here and defined in platform-specific
  * implementations (`render_windows.c` / `render_linux.c`).
  */
-extern uint32_t framebuffer[FB_WIDTH * FB_HEIGHT];
-extern uint32_t framebuffer_game[FB_WIDTH * FB_HEIGHT];
-extern uint32_t framebuffer_ui[FB_WIDTH * FB_HEIGHT];
-
-/**
- * Per-pixel depth buffer used by the 3D rasterizer. Defined in platform renderer.
- */
-extern float depthbuffer[FB_WIDTH * FB_HEIGHT];
+extern uint32_t* framebuffer_ui;
 
 /**
  * render_init - Initialize rendering backend
@@ -36,18 +33,13 @@ extern float depthbuffer[FB_WIDTH * FB_HEIGHT];
 void render_init(void* platform_context);
 
 /**
- * render_get_framebuffer - Return pointer to the final framebuffer for direct access
- *
- * Returns a pointer to the framebuffer used by `render_present`.
- */
-uint32_t* render_get_framebuffer(void);
-
-/**
  * render_clear - Fill a buffer with a color
  * @buffer: destination buffer to clear
  * @color: 32-bit ARGB color
  */
 void render_clear(uint32_t* buffer, uint32_t color);
+
+void render_begin_frame(void);
 
 /**
  * render_blend_ui_over_game - Composite the UI layer over the game layer into `framebuffer`

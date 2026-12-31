@@ -1,37 +1,65 @@
 {
   "locales": {
-    "cs_cz": "Çekçe",
+    "cs_cz": "\u00C7ek\u00E7e",
     "da_dk": "Danca",
     "de_de": "Almanca",
-    "en_au": "İngilizce (AU)",
-    "en_ca": "İngilizce (CA)",
-    "en_gb": "İngilizce (UK)",
-    "en_us": "İngilizce (US)",
-    "es_es": "İspanyolca (ES)",
-    "es_mx": "İspanyolca (MX)",
+    "en_au": "\u0130ngilizce (AU)",
+    "en_ca": "\u0130ngilizce (CA)",
+    "en_gb": "\u0130ngilizce (UK)",
+    "en_us": "\u0130ngilizce (US)",
+    "es_es": "\u0130spanyolca (ES)",
+    "es_mx": "\u0130spanyolca (MX)",
     "fi_fi": "Fince",
-    "fr_ca": "Fransızca (CA)",
-    "fr_fr": "Fransızca (FR)",
-    "is_is": "İzlandaca",
-    "it_it": "İtalyanca",
+    "fr_ca": "Frans\u0131zca (CA)",
+    "fr_fr": "Frans\u0131zca (FR)",
+    "is_is": "\u0130zlandaca",
+    "it_it": "\u0130talyanca",
     "ja_jp": "Japonca",
     "ko_kr": "Korece",
-    "nl_nl": "Hollandaca",
-    "no_no": "Norveççe",
-    "pl_pl": "Lehçe",
+    "nl_nl": "Felemenk\u00E7e",
+    "no_no": "Norve\u00E7\u00E7e",
+    "pl_pl": "Leh\u00E7e",
     "pt_br": "Portekizce (BR)",
     "pt_pt": "Portekizce (PT)",
-    "ru_ru": "Rusça",
-    "sv_se": "İsveççe",
-    "tr_tr": "Türkçe",
+    "ru_ru": "Rus\u00E7a",
+    "sv_se": "\u0130sve\u00E7\u00E7e",
+    "tr_tr": "T\u00FCrk\u00E7e",
     "uk_ua": "Ukraynaca",
-    "zh_cn": "Çince (Basitleştirilmiş)",
-    "zh_tw": "Çince (Geleneksel)"
+    "zh_cn": "\u00C7ince (Basitle\u015Ftirilmi\u015F)",
+    "zh_tw": "\u00C7ince (Geleneksel)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
+      "back": "Geri",
+      "exit": "\u00C7\u0131k\u0131\u015F",
+      "mods": "Modlar",
       "settings": "Ayarlar",
-      "start_game": "Oyuna Başla"
+      "start_game": "Oyuna Ba\u015Fla"
+    },
+    "settings": {
+      "audio": "Ses",
+      "language": "Dil",
+      "master_volume": "Ana",
+      "music_volume": "M\u00FCzik",
+      "palette": "Palet",
+      "sfx_volume": "Efektler",
+      "skin": "Aray\u00FCz Temas\u0131"
     }
   }
 }

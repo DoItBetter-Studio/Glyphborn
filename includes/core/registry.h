@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 /* ------------------------------------------------------------------ */
 /*  Forward declarations                                              */
@@ -56,6 +57,10 @@ bool registry_exists(Registry *registry, const char *full_id);
 void registry_foreach(Registry *registry, RegistryWalkFn fn, void *ctx);
 
 const char *registry_type_name(const Registry *registry);
+
+uint32_t registry_count(const Registry* r);
+void* registry_at(const Registry* r, uint32_t i);
+uint32_t registry_index_of(Registry* r, const char* id);
 
 /* ------------------------------------------------------------------ */
 /*  DeferredRegister                                                  */

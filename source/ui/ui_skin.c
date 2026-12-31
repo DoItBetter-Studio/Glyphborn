@@ -6,6 +6,10 @@
 extern const uint8_t _binary_data_ui_skins_default_gbskin_start[] 	__asm__("_binary_data_ui_skins_default_gbskin_start");
 extern const uint8_t _binary_data_ui_skins_default_gbskin_end[] 	__asm__("_binary_data_ui_skins_default_gbskin_end");
 
+extern const uint8_t _binary_data_ui_skins_test_gbskin_start[] 		__asm__("_binary_data_ui_skins_test_gbskin_start");
+extern const uint8_t _binary_data_ui_skins_test_gbskin_end[] 		__asm__("_binary_data_ui_skins_test_gbskin_end");
+
+
 static UISkin     g_skins[SKIN_COUNT];
 static const UISkin* g_current_skin = NULL;
 
@@ -59,6 +63,7 @@ static void skin_load(UISkin* skin, const uint8_t* data)
         &skin->bar_fill,
         &skin->checkbox,
         &skin->checkbox_checked,
+		&skin->textbox
     };
 
     int32_t element_count = sizeof(elements) / sizeof(elements[0]);
@@ -102,6 +107,7 @@ static void skin_load(UISkin* skin, const uint8_t* data)
 void ui_skins_init(void)
 {
     skin_load(&g_skins[SKIN_GLYPHBORN], _binary_data_ui_skins_default_gbskin_start);
+	skin_load(&g_skins[SKIN_TEST], _binary_data_ui_skins_test_gbskin_start);
 
     g_current_skin = &g_skins[SKIN_GLYPHBORN];
 }
@@ -123,4 +129,9 @@ void ui_set_palette(uint32_t palette_index)
     if (palette_index >= g_current_skin->palette_count) return;
 
     ((UISkin*)g_current_skin)->active_palette = g_current_skin->palettes[palette_index];
+}
+
+const UISkin* ui_get_skins_array(void)
+{
+	return g_skins;
 }

@@ -22,6 +22,7 @@ extern const uint8_t* g_asset_volumes[MAX_VOLUMES];
 
 void platform_init(const PlatformWindowDesc *desc);
 void platform_shutdown(void);
+void platform_exit(void);
 void platform_poll_events(void);
 bool platform_running(void);
 float platform_frame_timing(void);

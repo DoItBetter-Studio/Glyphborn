@@ -1,37 +1,65 @@
 {
   "locales": {
-    "cs_cz": "Tékkneska",
+    "cs_cz": "T\u00E9kkneska",
     "da_dk": "Danska",
-    "de_de": "Þýska",
+    "de_de": "\u00DE\u00FDska",
     "en_au": "Enska (AU)",
     "en_ca": "Enska (CA)",
     "en_gb": "Enska (UK)",
     "en_us": "Enska (US)",
-    "es_es": "Spænska (ES)",
-    "es_mx": "Spænska (MX)",
+    "es_es": "Sp\u00E6nska (ES)",
+    "es_mx": "Sp\u00E6nska (MX)",
     "fi_fi": "Finnska",
     "fr_ca": "Franska (CA)",
     "fr_fr": "Franska (FR)",
-    "is_is": "Íslenska",
-    "it_it": "Ítalska",
+    "is_is": "\u00CDslenska",
+    "it_it": "\u00CDtalska",
     "ja_jp": "Japanska",
-    "ko_kr": "Kóreska",
+    "ko_kr": "K\u00F3reska",
     "nl_nl": "Hollenska",
     "no_no": "Norska",
-    "pl_pl": "Pólska",
-    "pt_br": "Portúgalska (BR)",
-    "pt_pt": "Portúgalska (PT)",
-    "ru_ru": "Rússneska",
-    "sv_se": "Sænska",
+    "pl_pl": "P\u00F3lska",
+    "pt_br": "Port\u00FAgalska (BR)",
+    "pt_pt": "Port\u00FAgalska (PT)",
+    "ru_ru": "R\u00FAssneska",
+    "sv_se": "S\u00E6nska",
     "tr_tr": "Tyrkneska",
-    "uk_ua": "Úkraínska",
-    "zh_cn": "Kínverska (Einfölduð)",
-    "zh_tw": "Kínverska (Hefðbundin)"
+    "uk_ua": "\u00DAkra\u00EDnska",
+    "zh_cn": "K\u00EDnverska (Einf\u00F6ldu\u00F0)",
+    "zh_tw": "K\u00EDnverska (Hef\u00F0bundin)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
+      "back": "Til baka",
+      "exit": "H\u00E6tta",
+      "mods": "Mods",
       "settings": "Stillingar",
       "start_game": "Hefja leik"
+    },
+    "settings": {
+      "audio": "Hlj\u00F3\u00F0",
+      "language": "Tungum\u00E1l",
+      "master_volume": "A\u00F0al",
+      "music_volume": "T\u00F3nlist",
+      "palette": "Litaspjald",
+      "sfx_volume": "Hlj\u00F3\u00F0brellur",
+      "skin": "\u00DAtlit vi\u00F0m\u00F3ts"
     }
   }
 }

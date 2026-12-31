@@ -22,6 +22,17 @@
 #include <stdint.h>
 #include "render/gl_loader.h"
 
+/**
+ * RasterVertex - Per-vertex input for the software rasterizer
+ * @x, @y, @z: Object-space or model-space position (caller supplies positions)
+ * @u, @v: Texture coordinates in the [0,1] range
+ */
+typedef struct RasterVertex
+{
+    float x, y, z;
+    float u, v;
+} RasterVertex;
+
 typedef struct GPUVertex
 {
     float x,  y,  z;   /* position  */

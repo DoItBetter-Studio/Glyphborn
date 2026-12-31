@@ -12,11 +12,11 @@
     "fi_fi": "Finska",
     "fr_ca": "Franska (CA)",
     "fr_fr": "Franska (FR)",
-    "is_is": "Isländska",
+    "is_is": "Isl\u00E4ndska",
     "it_it": "Italienska",
     "ja_jp": "Japanska",
     "ko_kr": "Koreanska",
-    "nl_nl": "Nederländska",
+    "nl_nl": "Nederl\u00E4ndska",
     "no_no": "Norska",
     "pl_pl": "Polska",
     "pt_br": "Portugisiska (BR)",
@@ -25,13 +25,41 @@
     "sv_se": "Svenska",
     "tr_tr": "Turkiska",
     "uk_ua": "Ukrainska",
-    "zh_cn": "Kinesiska (Förenklad)",
+    "zh_cn": "Kinesiska (F\u00F6renklad)",
     "zh_tw": "Kinesiska (Traditionell)"
+  },
+  "palettes": {
+    "glyphborn": {
+      "ashen_outlaw": "Ashen Outlaw",
+      "bog_clay": "Bog \u0026 Clay",
+      "crimson_shield": "Crimson Shield",
+      "default": "Default",
+      "golden_mead_hall": "Golden Mead Hall",
+      "iron_frost": "Iron \u0026 Frost",
+      "ironclad_raider": "Ironclad Raider",
+      "moss_meadow": "Moss \u0026 Meadow",
+      "seers_fate": "Seer\u0027s Fate"
+    }
+  },
+  "skins": {
+    "glyphborn": "Glyphborn"
   },
   "ui": {
     "menu": {
-      "settings": "Inställningar",
+      "back": "Tillbaka",
+      "exit": "Avsluta",
+      "mods": "Mods",
+      "settings": "Inst\u00E4llningar",
       "start_game": "Starta spel"
+    },
+    "settings": {
+      "audio": "Ljud",
+      "language": "Spr\u00E5k",
+      "master_volume": "Master",
+      "music_volume": "Musik",
+      "palette": "Palett",
+      "sfx_volume": "Ljudeffekter",
+      "skin": "UI-tema"
     }
   }
 }

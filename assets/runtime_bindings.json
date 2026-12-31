@@ -1,0 +1,14 @@
+{
+  "Categories": [
+    "locales",
+    "palettes",
+    "skins",
+    "ui"
+  ],
+  "Pairings": [
+    {
+      "Primary": "skins",
+      "Secondary": "palettes"
+    }
+  ]
+}

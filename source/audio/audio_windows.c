@@ -13,8 +13,12 @@
 static HWAVEOUT g_wave_out;
 static WAVEHDR  g_wave_headers[NUM_BUFFERS];
 static int16_t  g_mix_buffers[NUM_BUFFERS][BUFFER_SAMPLES];
-static int32_t      g_buffer_index;
-static int32_t accum[BUFFER_SAMPLES];
+static int32_t  g_buffer_index;
+static int32_t  accum[BUFFER_SAMPLES];
+
+static float g_master_volume = 0.35f;  /* 0..1 — start quiet */
+static float g_music_volume  = 1.0f;
+static float g_sfx_volume    = 1.0f;
 
 typedef struct
 {
@@ -38,14 +42,14 @@ static AudioChannel audio_channels[NUM_CHANNELS];
 
 // Accumulates one channel's contribution into an int32 buffer.
 // Caller zeroes accum before the first channel; we add into it.
-static void fill_channel(AudioChannel* channel, int32_t* accum, int32_t count)
+static void fill_channel(AudioChannel* channel, int32_t* accum, int32_t count, float gain)
 {
 	for (int32_t i = 0; i < count; i++)
 	{
 		if (channel->playing_sample && channel->sample_position < channel->sample_length)
 		{
 			signed char s8 = (signed char)channel->playing_sample[channel->sample_position++];
-			accum[i] += (int32_t)s8 << 8;
+			accum[i] += (int32_t)((float)((int32_t)s8 << 8) * gain);
 
 			if (channel->has_loop && channel->sample_position >= (int32_t)channel->loop_end)
 				channel->sample_position = (int32_t)channel->loop_start;
@@ -60,7 +64,7 @@ static void fill_channel(AudioChannel* channel, int32_t* accum, int32_t count)
 			if (channel->sample_position < channel->sample_length)
 			{
 				signed char s8 = (signed char)channel->playing_sample[channel->sample_position++];
-				accum[i] += (int32_t)s8 << 8;
+				accum[i] += (int32_t)((float)((int32_t)s8 << 8) * gain);
 			}
 			else
 			{
@@ -81,8 +85,9 @@ static void mix_to_buffer(int16_t* out, int32_t count)
 	for (int32_t ch = 0; ch < NUM_CHANNELS; ch++)
 	{
 		AudioChannel* channel = &audio_channels[ch];
-		if (channel->is_playing)
-			fill_channel(channel, accum, count);
+		if (!channel->is_playing) continue;
+		float gain = g_master_volume * (ch == 0 ? g_music_volume : g_sfx_volume);
+		fill_channel(channel, accum, count, gain);
 	}
 
 	for (int32_t i = 0; i < count; i++)
@@ -206,5 +211,27 @@ void audio_play_sound(const unsigned char* sound_data)
 	// All channels busy — steal channel 1 (oldest by convention)
 	audio_play_sample_channel(1, sound_data);
 }
+
+void audio_set_master_volume(float v) {
+    if (v < 0.f) v = 0.f;
+    if (v > 1.f) v = 1.f;
+    g_master_volume = v;
+}
+
+void audio_set_music_volume(float v) { 
+	if (v < 0.f) v = 0.f;
+    if (v > 1.f) v = 1.f;
+	g_music_volume = v;
+}
+
+void audio_set_sfx_volume(float v) { 
+	if (v < 0.f) v = 0.f;
+    if (v > 1.f) v = 1.f;
+	g_sfx_volume = v;
+}
+
+float audio_get_master_volume(void) { return g_master_volume; }
+float audio_get_music_volume(void)  { return g_music_volume; }
+float audio_get_sfx_volume(void)    { return g_sfx_volume; }
 
 #endif

@@ -1,151 +1,94 @@
 #ifdef _WIN32
 
-#include "input/input.h"
+#include "input/input_backend.h"
 #include "render/render.h"
 #include <windows.h>
 #include <xinput.h>
 
-static InputMapping button_mappings[BUTTON_COUNT] = {
-	[BUTTON_UP]				= { 'W', XINPUT_GAMEPAD_DPAD_UP },
-	[BUTTON_DOWN]			= { 'S', XINPUT_GAMEPAD_DPAD_DOWN },
-	[BUTTON_LEFT]			= { 'A', XINPUT_GAMEPAD_DPAD_LEFT },
-	[BUTTON_RIGHT]			= { 'D', XINPUT_GAMEPAD_DPAD_RIGHT },
-	[BUTTON_A]				= { 'Z', XINPUT_GAMEPAD_A },
-	[BUTTON_B]				= { 'X', XINPUT_GAMEPAD_B },
-	[BUTTON_X]				= { 'Q', XINPUT_GAMEPAD_X },
-	[BUTTON_Y]				= { 'E', XINPUT_GAMEPAD_Y },
-	[BUTTON_LEFT_BUMPER]	= { VK_SHIFT, XINPUT_GAMEPAD_LEFT_SHOULDER },
-	[BUTTON_RIGHT_BUMPER]	= { VK_CONTROL, XINPUT_GAMEPAD_RIGHT_SHOULDER },
-	[BUTTON_START]			= { VK_RETURN, XINPUT_GAMEPAD_START },
-	[BUTTON_SELECT]			= { VK_TAB, XINPUT_GAMEPAD_BACK },
+static HWND  s_window;
+static bool  s_captured;
+static POINT s_anchor;
+
+static const struct { int code, vk; } SPECIAL[] = {
+    { CODE_BACKSPACE, VK_BACK }, { CODE_TAB, VK_TAB }, { CODE_ENTER, VK_RETURN },
+    { CODE_ESCAPE, VK_ESCAPE }, { CODE_SPACE, VK_SPACE }, { CODE_SHIFT, VK_SHIFT },
+    { CODE_CTRL, VK_CONTROL }, { CODE_ALT, VK_MENU }, { CODE_UP, VK_UP },
+    { CODE_DOWN, VK_DOWN }, { CODE_LEFT, VK_LEFT }, { CODE_RIGHT, VK_RIGHT },
+    { MOUSE_LEFT, VK_LBUTTON }, { MOUSE_RIGHT, VK_RBUTTON }, { MOUSE_MIDDLE, VK_MBUTTON },
 };
 
-static InputState input_state;
-static HWND input_window;
+static const struct { int code; WORD mask; } BUTTONS[] = {
+    { PAD_A, XINPUT_GAMEPAD_A }, { PAD_B, XINPUT_GAMEPAD_B },
+    { PAD_X, XINPUT_GAMEPAD_X }, { PAD_Y, XINPUT_GAMEPAD_Y },
+    { PAD_LB, XINPUT_GAMEPAD_LEFT_SHOULDER }, { PAD_RB, XINPUT_GAMEPAD_RIGHT_SHOULDER },
+    { PAD_BACK, XINPUT_GAMEPAD_BACK }, { PAD_START, XINPUT_GAMEPAD_START },
+    { PAD_LS, XINPUT_GAMEPAD_LEFT_THUMB }, { PAD_RS, XINPUT_GAMEPAD_RIGHT_THUMB },
+    { PAD_UP, XINPUT_GAMEPAD_DPAD_UP }, { PAD_DOWN, XINPUT_GAMEPAD_DPAD_DOWN },
+    { PAD_LEFT, XINPUT_GAMEPAD_DPAD_LEFT }, { PAD_RIGHT, XINPUT_GAMEPAD_DPAD_RIGHT },
+};
 
-void input_init(void* platform_context)
+static bool down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
+
+void input_backend_init(void* platform_context) { s_window = (HWND)platform_context; }
+
+/* Cursor position mapped into the letterboxed framebuffer */
+static void cursor_position(RawInput* raw)
 {
-	ZeroMemory(&input_state, sizeof(InputState));
-	input_window = (HWND)platform_context;
+    POINT p;
+    RECT r;
+    if (!GetCursorPos(&p) || !s_window || !GetClientRect(s_window, &r)) return;
+    ScreenToClient(s_window, &p);
+    int w = r.right - r.left, h = r.bottom - r.top;
+    if (w <= 0 || h <= 0) return;
+
+    int vw = w, vh = h;
+    if ((float)w / h > (float)FB_WIDTH / FB_HEIGHT) vw = h * FB_WIDTH / FB_HEIGHT;
+    else                                            vh = w * FB_HEIGHT / FB_WIDTH;
+
+    int x = (int)((float)(p.x - (w - vw) / 2) / vw * FB_WIDTH);
+    int y = (int)((float)(p.y - (h - vh) / 2) / vh * FB_HEIGHT);
+    raw->mouse_x = x < 0 ? 0 : x >= FB_WIDTH ? FB_WIDTH - 1 : x;
+    raw->mouse_y = y < 0 ? 0 : y >= FB_HEIGHT ? FB_HEIGHT - 1 : y;
 }
 
-void input_update(void)
+void input_backend_poll(RawInput* raw, bool capture)
 {
-	for (int32_t i = 0; i < BUTTON_COUNT; ++i)
-		input_state.button_prev[i] = input_state.button_down[i];
+    bool focused = GetForegroundWindow() == s_window;
+    capture = capture && focused;
 
-	XINPUT_STATE state;
-	DWORD result = XInputGetState(0, &state);
-	bool controller_connected = (result == ERROR_SUCCESS);
-
-	for (int32_t i = 0; i < BUTTON_COUNT; i++)
-	{
-		const InputMapping* map = &button_mappings[i];
-		bool key_down = (GetAsyncKeyState(map->keyboard_key) & 0x8000) != 0;
-		bool pad_down = controller_connected && (state.Gamepad.wButtons & map->controller_button);
-
-		input_state.button_down[i] = key_down || pad_down;
-	}
-
-	input_state.mouse_prev = input_state.mouse_down;
-
-	POINT cursor;
-    RECT client_rect;
-
-    if (GetCursorPos(&cursor) && input_window && GetClientRect(input_window, &client_rect))
-    {
-        ScreenToClient(input_window, &cursor);
-
-        int win_w = client_rect.right - client_rect.left;
-        int win_h = client_rect.bottom - client_rect.top;
-
-        if (win_w > 0 && win_h > 0)
-        {
-            /* 1. Calculate aspect ratio viewport bounds */
-            const float TARGET_ASPECT = (float)FB_WIDTH / FB_HEIGHT;
-            float win_aspect = (float)win_w / (float)win_h;
-
-            int vp_x = 0, vp_y = 0;
-            int vp_w = win_w, vp_h = win_h;
-
-            if (win_aspect > TARGET_ASPECT)
-            {
-                /* Pillarboxed (bars on left/right) */
-                vp_w = (int)(win_h * TARGET_ASPECT);
-                vp_x = (win_w - vp_w) / 2;
-            }
-            else
-            {
-                /* Letterboxed (bars on top/bottom) */
-                vp_h = (int)(win_w / TARGET_ASPECT);
-                vp_y = (win_h - vp_h) / 2;
-            }
-
-            /* 2. Normalize relative to active viewport */
-            float norm_x = (float)(cursor.x - vp_x) / (float)vp_w;
-            float norm_y = (float)(cursor.y - vp_y) / (float)vp_h;
-
-            int32_t mouse_x = (int32_t)(norm_x * FB_WIDTH);
-            int32_t mouse_y = (int32_t)(norm_y * FB_HEIGHT);
-
-            /* 3. Clamp inside 640x360 bounds */
-            if (mouse_x < 0) mouse_x = 0;
-            if (mouse_x >= FB_WIDTH) mouse_x = FB_WIDTH - 1;
-
-            if (mouse_y < 0) mouse_y = 0;
-            if (mouse_y >= FB_HEIGHT) mouse_y = FB_HEIGHT - 1;
-
-            input_state.mouse_x = mouse_x;
-            input_state.mouse_y = mouse_y;
-        }
-        else
-        {
-            input_state.mouse_x = cursor.x;
-            input_state.mouse_y = cursor.y;
-        }
+    if (capture && !s_captured) {
+        GetCursorPos(&s_anchor);
+        ShowCursor(FALSE);
+    } else if (!capture && s_captured) {
+        ShowCursor(TRUE);
+    } else if (capture) {
+        POINT now;
+        GetCursorPos(&now);
+        raw->mouse_dx = (float)(now.x - s_anchor.x);
+        raw->mouse_dy = (float)(now.y - s_anchor.y);
+        SetCursorPos(s_anchor.x, s_anchor.y);
     }
+    s_captured = capture;
+    if (!capture) cursor_position(raw);
+    if (!focused) return;
 
-	input_state.mouse_down = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+    for (int c = 'A'; c <= 'Z'; c++) raw->down[c] = down(c);
+    for (int c = '0'; c <= '9'; c++) raw->down[c] = down(c);
+    for (int i = 0; i < 12; i++)     raw->down[CODE_F1 + i] = down(VK_F1 + i);
+    for (size_t i = 0; i < sizeof(SPECIAL) / sizeof(SPECIAL[0]); i++)
+        raw->down[SPECIAL[i].code] = down(SPECIAL[i].vk);
+
+    XINPUT_STATE s;
+    if (XInputGetState(0, &s) != ERROR_SUCCESS) return;
+    const XINPUT_GAMEPAD* g = &s.Gamepad;
+    for (size_t i = 0; i < sizeof(BUTTONS) / sizeof(BUTTONS[0]); i++)
+        raw->down[BUTTONS[i].code] = (g->wButtons & BUTTONS[i].mask) != 0;
+    raw->down[PAD_LT] = g->bLeftTrigger > 60;
+    raw->down[PAD_RT] = g->bRightTrigger > 60;
+    raw->lx = g->sThumbLX / 32767.0f;
+    raw->ly = g->sThumbLY / 32767.0f;
+    raw->rx = g->sThumbRX / 32767.0f;
+    raw->ry = g->sThumbRY / 32767.0f;
 }
 
-bool input_get_button(InputKey key)
-{
-	return input_state.button_down[key];
-}
-
-bool input_button_down(InputKey key)
-{
-	return input_state.button_down[key] && !input_state.button_prev[key];
-}
-
-bool input_button_up(InputKey key)
-{
-	return !input_state.button_down[key] && input_state.button_prev[key];
-}
-
-int32_t input_get_mouse_x(void)
-{
-	return input_state.mouse_x;
-}
-
-int32_t input_get_mouse_y(void)
-{
-	return input_state.mouse_y;
-}
-
-bool input_get_mouse_button(void)
-{
-	return input_state.mouse_down;
-}
-
-bool input_mouse_button_down(void)
-{
-	return input_state.mouse_down && !input_state.mouse_prev;
-}
-
-bool input_mouse_button_up(void)
-{
-	return !input_state.mouse_down && input_state.mouse_prev;
-}
-
-#endif // _WIN32
+#endif

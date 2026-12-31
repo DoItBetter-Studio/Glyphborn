@@ -114,12 +114,12 @@ void gb_animation_free(GbAnimation* anim)
 
 /* ── Track evaluation ────────────────────────────────────────────────── */
 
-static int32_t find_key(const int32_t* frames, int32_t count, float target)
+static int find_key(const int32_t* frames, int count, float target)
 {
-    int32_t lo = 0, hi = count - 1;
+    int lo = 0, hi = count - 1;
     while (lo < hi)
     {
-        int32_t mid = (lo + hi + 1) / 2;
+        int mid = (lo + hi + 1) / 2;
         if (frames[mid] <= (int32_t)target) lo = mid;
         else hi = mid - 1;
     }
@@ -146,7 +146,7 @@ static Vec3 eval_track3(const GbTrack3* t, float frame, Vec3 fallback)
         return (Vec3){ a[0], a[1], a[2] };
     }
 
-    int32_t i = find_key(t->frames, t->count, frame);
+    int i = find_key(t->frames, t->count, frame);
     tf = (frame - t->frames[i]) / (float)(t->frames[i + 1] - t->frames[i]);
     a  = &t->values[i * 3];
     b  = &t->values[(i + 1) * 3];
@@ -178,7 +178,7 @@ static Quat eval_track4(const GbTrack4* t, float frame)
         return (Quat){ a[0], a[1], a[2], a[3] };
     }
 
-    int32_t i = find_key(t->frames, t->count, frame);
+    int i = find_key(t->frames, t->count, frame);
     tf    = (frame - t->frames[i]) / (float)(t->frames[i + 1] - t->frames[i]);
     a     = &t->values[i * 4];
     b     = &t->values[(i + 1) * 4];
@@ -224,7 +224,8 @@ static Quat eval_track4(const GbTrack4* t, float frame)
 
 static Mat4 make_trs(Vec3 pos, Quat rot, Vec3 scl)
 {
-    float x=rot.x, y=rot.y, z=rot.z, w=rot.w;
+    /* Build rotation matrix from quaternion */
+    float x = rot.x, y = rot.y, z = rot.z, w = rot.w;
 
     Mat4 m = { 0 };
 
@@ -240,7 +241,6 @@ static Mat4 make_trs(Vec3 pos, Quat rot, Vec3 scl)
     m.m[2][1] = (2*(y*z - x*w))     * scl.z;
     m.m[2][2] = (1 - 2*(x*x + y*y)) * scl.z;
 
-    /* Translation in column 3 — column-major m[col][row] */
     m.m[3][0] = pos.x;
     m.m[3][1] = pos.y;
     m.m[3][2] = pos.z;
@@ -281,45 +281,62 @@ void gb_animation_evaluate(
     uint16_t       bone_count,
     Mat4*          palette_out)
 {
-    Mat4* local    = malloc(sizeof(Mat4) * bone_count);
-    Mat4* world    = malloc(sizeof(Mat4) * bone_count);
-    bool* computed = calloc(bone_count, sizeof(bool));
-    if (!local || !world || !computed) { free(local); free(world); free(computed); return; }
+    Mat4* local = malloc(sizeof(Mat4) * bone_count);
+    if (!local) return;
+
+    Mat4* world = malloc(sizeof(Mat4) * bone_count);
+    if (!world) { free(local); return; }
+
+    bool* computed = malloc(sizeof(bool) * bone_count);
+    if (!computed) { free(local); free(world); return; }
 
     int16_t* ch_map = malloc(sizeof(int16_t) * bone_count);
     if (!ch_map) { free(local); free(world); free(computed); return; }
 
-    for (uint16_t i = 0; i < bone_count; i++) ch_map[i] = -1;
+    for (uint16_t i = 0; i < bone_count; i++)
+    {
+        ch_map[i] = -1;
+        computed[i] = false;
+    }
+
     for (uint16_t c = 0; c < clip->channel_count; c++)
         if (clip->channels[c].bone_index < bone_count)
             ch_map[clip->channels[c].bone_index] = (int16_t)c;
 
-    /* Pass 1: compute all local transforms first */
     for (uint16_t i = 0; i < bone_count; i++)
     {
         const GbBone* b = &bones[i];
+        Mat4 local_mat;
 
         if (ch_map[i] >= 0)
         {
             const GbChannel* ch = &clip->channels[ch_map[i]];
-            Vec3 pos   = eval_track3(&ch->position, frame, b->bind_pos);
+
+            Vec3 bind_pos   = { b->bind_pos.x,   b->bind_pos.y,   b->bind_pos.z  };
+            Vec3 bind_scale = { b->bind_scale.x, b->bind_scale.y, b->bind_scale.z };
+
+            Vec3 pos   = eval_track3(&ch->position, frame, bind_pos);
             Quat rot   = eval_track4(&ch->rotation, frame);
-            Vec3 scale = eval_track3(&ch->scale,    frame, b->bind_scale);
-            local[i]   = make_trs(pos, rot, scale);
+            Vec3 scale = eval_track3(&ch->scale,    frame, bind_scale);
+
+            local_mat = make_trs(pos, rot, scale);
         }
         else
         {
-            local[i] = make_trs(b->bind_pos, b->bind_rot, b->bind_scale);
+            Vec3 pos   = { b->bind_pos.x,    b->bind_pos.y,    b->bind_pos.z   };
+            Quat rot   = { b->bind_rot.x,   b->bind_rot.y,   b->bind_rot.z,  b->bind_rot.w };
+            Vec3 scale = { b->bind_scale.x, b->bind_scale.y, b->bind_scale.z };
+            local_mat = make_trs(pos, rot, scale);
         }
+
+        local[i] = local_mat;
     }
 
-    /* Pass 2: compute world transforms recursively — order-independent */
     for (uint16_t i = 0; i < bone_count; i++)
+    {
         compute_world_transform(bones, local, world, computed, bone_count, i);
-
-    /* Pass 3: skinning palette = world * inv_bind */
-    for (uint16_t i = 0; i < bone_count; i++)
         palette_out[i] = mat4_multiply(world[i], bones[i].inv_bind);
+    }
 
     free(ch_map);
     free(computed);

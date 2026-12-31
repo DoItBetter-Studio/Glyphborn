@@ -22,6 +22,8 @@ typedef struct
     bool nav_mode;
     int clip_x, clip_y;
     int clip_w, clip_h;
+	int32_t text_focus_id;
+	uint32_t frame;
 } UIContext;
 
 typedef struct
